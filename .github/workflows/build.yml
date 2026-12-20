@@ -1,4 +1,4 @@
-name: Build MinecraftAICompanion FIX03
+name: Build MinecraftAICompanion FIX04
 
 on:
   push:
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Checkout source archive
+      - name: Checkout FIX04 source package
         uses: actions/checkout@v4
 
       - name: Set up Java 21
@@ -23,32 +23,35 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Verify autonomy source archive
+      - name: Validate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Verify FIX04 source archive SHA-256
         shell: bash
         run: |
           python3 - <<'PY'
           import hashlib
           from pathlib import Path
 
-          archive = Path("MinecraftAICompanion_FIX03.zip")
+          archive = Path("MinecraftAICompanion_FIX04.zip")
           if not archive.is_file():
               raise SystemExit(f"Missing source archive: {archive}")
           data = archive.read_bytes()
-          expected = "FDEEABDA7AC765965E3FD34D2024E747A2388FDB2DDCA55D6450FEA55E6FE3DF"
+          expected = "B85D2AC1FDCC405F642544E52B5CAACEA71481C77E7DC1516E9BC468EC185473"
           actual = hashlib.sha256(data).hexdigest().upper()
           if actual != expected:
-              raise SystemExit(f"Source archive SHA-256 mismatch: {actual}")
+              raise SystemExit(f"FIX04 source archive SHA-256 mismatch: {actual}")
           print(f"Verified {archive}: {len(data)} bytes, SHA-256 {actual}")
           PY
 
-      - name: Extract complete project
+      - name: Safely extract complete FIX04 project
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import PurePosixPath
           import zipfile
 
-          archive = "MinecraftAICompanion_FIX03.zip"
+          archive = "MinecraftAICompanion_FIX04.zip"
           with zipfile.ZipFile(archive) as project:
               for item in project.infolist():
                   path = PurePosixPath(item.filename)
@@ -65,19 +68,19 @@ jobs:
           chmod +x gradlew
           ./gradlew clean build --no-daemon --stacktrace
 
-      - name: Upload mod JAR
+      - name: Upload FIX04 mod JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: MinecraftAICompanion-jar
+          name: MinecraftAICompanion-FIX04-jar
           path: source/MinecraftAICompanion/build/libs/*.jar
           if-no-files-found: error
 
-      - name: Upload JUnit reports
+      - name: Upload FIX04 JUnit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: MinecraftAICompanion-test-reports
+          name: MinecraftAICompanion-FIX04-test-reports
           path: |
             source/MinecraftAICompanion/build/reports/tests/
             source/MinecraftAICompanion/build/test-results/test/
