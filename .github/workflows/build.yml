@@ -1,4 +1,4 @@
-name: Build MinecraftAICompanion
+name: Build MinecraftAICompanion FIX03
 
 on:
   push:
