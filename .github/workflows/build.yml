@@ -30,11 +30,11 @@ jobs:
           import hashlib
           from pathlib import Path
 
-          archive = Path("MinecraftAICompanion_FIX02_Autonomia_READY.zip")
+          archive = Path("MinecraftAICompanion_FIX03.zip")
           if not archive.is_file():
               raise SystemExit(f"Missing source archive: {archive}")
           data = archive.read_bytes()
-          expected = "6BFB20716EAB16F31D0D0F996571460872F2010274C8DED65AFA5D1F829E0453"
+          expected = "FDEEABDA7AC765965E3FD34D2024E747A2388FDB2DDCA55D6450FEA55E6FE3DF"
           actual = hashlib.sha256(data).hexdigest().upper()
           if actual != expected:
               raise SystemExit(f"Source archive SHA-256 mismatch: {actual}")
@@ -48,7 +48,7 @@ jobs:
           from pathlib import PurePosixPath
           import zipfile
 
-          archive = "MinecraftAICompanion_FIX02_Autonomia_READY.zip"
+          archive = "MinecraftAICompanion_FIX03.zip"
           with zipfile.ZipFile(archive) as project:
               for item in project.infolist():
                   path = PurePosixPath(item.filename)
