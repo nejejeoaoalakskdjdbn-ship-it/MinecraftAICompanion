@@ -23,6 +23,24 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Verify autonomy source archive
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          archive = Path("MinecraftAICompanion_FIX02_Autonomia_READY.zip")
+          if not archive.is_file():
+              raise SystemExit(f"Missing source archive: {archive}")
+          data = archive.read_bytes()
+          expected = "6BFB20716EAB16F31D0D0F996571460872F2010274C8DED65AFA5D1F829E0453"
+          actual = hashlib.sha256(data).hexdigest().upper()
+          if actual != expected:
+              raise SystemExit(f"Source archive SHA-256 mismatch: {actual}")
+          print(f"Verified {archive}: {len(data)} bytes, SHA-256 {actual}")
+          PY
+
       - name: Extract complete project
         shell: bash
         run: |
@@ -30,7 +48,7 @@ jobs:
           from pathlib import PurePosixPath
           import zipfile
 
-          archive = "MinecraftAICompanion_COMPLETO_FIX02.zip"
+          archive = "MinecraftAICompanion_FIX02_Autonomia_READY.zip"
           with zipfile.ZipFile(archive) as project:
               for item in project.infolist():
                   path = PurePosixPath(item.filename)
